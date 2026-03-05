@@ -1,0 +1,340 @@
+13) PROCEDURE TRIGGER FUNCTION
+1.
+CREATE OR REPLACE PROCEDURE largest (a1 IN NUMBER, b1 IN NUMBER, c1 OUT NUMBER) AS
+BEGIN
+    IF a1 > b1 THEN
+        c1 := a1;
+    ELSE
+        c1 := b1;
+    END IF;
+END largest;
+
+SET SERVEROUTPUT ON;
+DECLARE
+    a2 NUMBER := &a2;
+    b2 NUMBER := &b2;
+    c2 NUMBER := 0;
+BEGIN
+    largest(a2, b2, c2);
+    DBMS_OUTPUT.PUT_LINE('Largest: ' || c2);
+END;
+/
+
+
+2.
+CREATE OR REPLACE PROCEDURE upda(a1 IN OUT NUMBER, b1 IN NUMBER) AS
+    d DATE;
+BEGIN
+    -- Retrieve the current date
+    SELECT SYSDATE INTO d FROM DUAL;
+    
+    -- Update the salary based on the given percentage increase
+    UPDATE employ 
+    SET sal = sal + ((sal * b1) / 100) 
+    WHERE eid = a1;
+    
+    -- Update the effective date
+    UPDATE employ 
+    SET wef = d 
+    WHERE eid = a1;
+END upda;
+/
+
+-- Enable server output
+SET SERVEROUTPUT ON;
+
+-- Anonymous block to call the procedure
+DECLARE
+    a2 NUMBER := &a2;
+    a3 NUMBER := &a3;
+BEGIN
+    upda(a2, a3);
+    DBMS_OUTPUT.PUT_LINE('Employee ID: ' || a2 || ' updated with salary increase of ' || a3 || '%');
+END;
+/
+
+
+3.
+CREATE OR REPLACE TRIGGER t_after_update_sal
+AFTER UPDATE OF sal ON worker
+FOR EACH ROW
+DECLARE
+    diff NUMBER(10);
+BEGIN
+    -- Calculate the difference in salary
+    diff := :NEW.sal - :OLD.sal;
+    
+    -- Output the difference
+    DBMS_OUTPUT.PUT_LINE('Difference in salary is ' || diff);
+END;
+/
+
+SET SERVEROUTPUT ON;
+DECLARE
+    n NUMBER(3) := &workerid;  -- Employee ID to update
+    nwsal NUMBER(5) := &nwsal;  -- New salary value
+BEGIN
+    -- Update the worker's salary based on workerid
+    UPDATE worker 
+    SET sal = nwsal 
+    WHERE id = n;
+    
+    -- Commit changes (optional, depending on the session settings)
+    COMMIT;
+END;
+/
+
+
+4.
+CREATE OR REPLACE TRIGGER trii
+AFTER DELETE ON theatre
+FOR EACH ROW
+BEGIN
+    -- Insert the deleted movie data into the 'outdat' table
+    INSERT INTO outdat (mov_id, mov_name) 
+    VALUES (:OLD.mov_id, :OLD.mov_name);
+END;
+/
+
+SET SERVEROUTPUT ON;
+DECLARE
+    a1 NUMBER := &movie_id;      -- Movie ID to check
+    a2 NUMBER := &new_rating;    -- New movie rating
+BEGIN
+    -- If the new rating is less than 5, delete the movie from the 'theatre' table
+    IF a2 < 5 THEN
+        DELETE FROM theatre WHERE mov_id = a1;
+    END IF;
+END;
+/
+
+
+5.
+CREATE OR REPLACE FUNCTION factorial (a1 IN NUMBER)
+RETURN NUMBER
+AS
+    f NUMBER := 1;
+    i NUMBER := 1;
+BEGIN
+    -- Calculate factorial using a loop
+    WHILE (i <= a1) LOOP
+        f := f * i;
+        i := i + 1;
+    END LOOP;
+    RETURN f;
+END;
+/
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    a2 NUMBER := &a2;   -- Bind variable for user input (number to calculate factorial)
+    c2 NUMBER := 0;     -- Variable to store the result of the factorial
+BEGIN
+    -- Call the factorial function and store the result in c2
+    c2 := factorial(a2);
+
+    -- Output the result
+    DBMS_OUTPUT.PUT_LINE('Factorial: ' || c2);
+END;
+/
+
+
+6.
+CREATE OR REPLACE FUNCTION funct (a1 IN NUMBER, a3 IN NUMBER)
+RETURN NUMBER
+AS
+    q NUMBER;  -- Variable to store the sum of sales
+    z NUMBER;  -- Variable to store the count of sales
+    r NUMBER;  -- Variable to store the return value (0 or 1)
+    x VARCHAR2(10);  -- Variable to store product name
+    y VARCHAR2(10);  -- Variable to store product grade
+BEGIN
+    -- Retrieve product name and grade based on pid
+    BEGIN
+        SELECT pname INTO x FROM product WHERE pid = a1;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            DBMS_OUTPUT.PUT_LINE('Product not found for pid ' || a1);
+            RETURN 0;  -- Return 0 if product not found
+    END;
+
+    BEGIN
+        SELECT pgrade INTO y FROM product WHERE pid = a1;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            DBMS_OUTPUT.PUT_LINE('Product grade not found for pid ' || a1);
+            RETURN 0;  -- Return 0 if product grade is not found
+    END;
+
+    -- Output the product details
+    DBMS_OUTPUT.PUT_LINE('Name of product: ' || x);
+    DBMS_OUTPUT.PUT_LINE('Grade of product: ' || y);
+
+    -- Calculate sum of sales for the product
+    BEGIN
+        SELECT SUM(samount) INTO q FROM sales WHERE pid = a1;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            q := 0;  -- If no sales are found, set sum to 0
+    END;
+
+    DBMS_OUTPUT.PUT_LINE('Sum of sales for PID ' || a1 || ' is: ' || q);
+
+    -- If the sum of sales is greater than a3, update product grade to 'A'
+    IF q > a3 THEN
+        UPDATE product
+        SET pgrade = 'A'
+        WHERE pid = a1;
+    END IF;
+
+    -- Count the number of sales for the product
+    BEGIN
+        SELECT COUNT(pid) INTO z FROM sales WHERE pid = a1;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            z := 0;  -- If no sales found, set count to 0
+    END;
+
+    -- Return 0 if no sales, otherwise return 1
+    IF z < 1 THEN
+        r := 0;
+    ELSE
+        r := 1;
+    END IF;
+
+    RETURN r;
+END;
+/
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    d1 NUMBER;  -- Product ID
+    e1 NUMBER;  -- Threshold value for sum of sales
+    f1 NUMBER;  -- Variable to store the return value from the function
+    pnull EXCEPTION;  -- Custom exception for no sales found
+BEGIN
+    -- Prompt the user for the product ID and sales threshold
+    d1 := &d1;  -- Product ID (user input)
+    e1 := &e1;  -- Sales threshold (user input)
+
+    -- Call the function and store the result in f1
+    f1 := funct(d1, e1);
+
+    -- If no sales are found (f1 = 0), raise the pnull exception
+    IF f1 = 0 THEN
+        RAISE pnull;
+    END IF;
+
+EXCEPTION
+    -- Handle the custom pnull exception
+    WHEN pnull THEN
+        DBMS_OUTPUT.PUT_LINE('No sales corresponding to this pid.');
+    -- Handle the case when no product or sales data is found
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('No data found for the given PID.');
+    -- Handle any other unexpected errors
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('An error occurred: ' || SQLERRM);
+END;
+/
+
+
+14)
+CREATE OR REPLACE PACKAGE pack_age AS
+    -- Procedure alpha accepts a number and returns a varchar through an OUT parameter
+    PROCEDURE alpha(a1 IN NUMBER, c1 OUT VARCHAR2);
+
+    -- Function beta accepts a number and returns a number
+    FUNCTION beta(a1 IN NUMBER) RETURN NUMBER;
+END pack_age;
+/
+
+CREATE OR REPLACE PACKAGE BODY pack_age AS
+    -- Implementation of procedure alpha
+    PROCEDURE alpha(a1 IN NUMBER, c1 OUT VARCHAR2) IS
+    BEGIN
+        -- Query to retrieve the supplier name based on supplier ID
+        SELECT suname INTO c1 FROM supplier WHERE suid = a1;
+    END alpha;
+
+    -- Implementation of function beta
+    FUNCTION beta(a1 IN NUMBER) RETURN NUMBER IS
+        s1 NUMBER := 0;
+        s2 NUMBER;
+    BEGIN
+        -- Query to retrieve the supplier commission
+        SELECT sucom INTO s2 FROM supplier WHERE suid = a1;
+        -- Calculate the annual commission
+        s1 := s2 * 12;
+        RETURN s1;
+    END beta;
+END pack_age;
+/
+
+
+15) CURSOR
+1.
+DECLARE
+    CURSOR s IS 
+        SELECT * FROM customers;
+BEGIN
+    FOR r IN s LOOP
+        -- Check if the balance is greater than 100000 and the date of joining (doj) is before '01-JAN-2010'
+        IF r.bal_amt > 100000 AND r.doj < TO_DATE('01-01-2010', 'DD-MM-YYYY') THEN
+            -- Insert into premium_customers if the conditions are met
+            INSERT INTO premium_customers (acc_no, c_name, bal_amt, doj)
+            VALUES (r.acc_no, r.c_name, r.bal_amt, r.doj);
+        ELSE
+            -- Insert into nonpremium_customers if the conditions are not met
+            INSERT INTO nonpremium_customers (acc_no, c_name, bal_amt, doj)
+            VALUES (r.acc_no, r.c_name, r.bal_amt, r.doj);
+        END IF;
+    END LOOP;
+END;
+/
+
+
+2.
+DECLARE
+    CURSOR c1 IS
+        SELECT * FROM accdetails;  -- The cursor to fetch account details
+    a accdetails%ROWTYPE;  -- Record type to hold each row fetched from accdetails
+    n NUMBER;  -- To store the number of months between lastdate and sysdate
+    i NUMBER;  -- To store the interest amount
+BEGIN
+    OPEN c1;  -- Open the cursor
+    LOOP
+        FETCH c1 INTO a;  -- Fetch the entire row into the record variable 'a'
+        EXIT WHEN c1%NOTFOUND;  -- Exit the loop when no more rows are found
+
+        -- Calculate the number of months between lastdate and current date
+        n := MONTHS_BETWEEN(SYSDATE, a.lastdate);
+
+        -- If the account has been inactive for at least 1 month, insert into inactive_customer
+        IF n >= 1 THEN
+            INSERT INTO inactive_customer (accno, cname) 
+            VALUES (a.accno, a.cname);
+        ELSE
+            -- Interest calculation based on the account amount
+            IF a.amount < 250000 THEN
+                i := a.amount * 0.05;  -- 5% interest for amount < 250000
+                DBMS_OUTPUT.PUT_LINE('Interest for ' || a.cname || ' is: ' || i);
+            ELSIF a.amount >= 250000 AND a.amount < 500000 THEN
+                i := a.amount * 0.10;  -- 10% interest for 250000 <= amount < 500000
+                DBMS_OUTPUT.PUT_LINE('Interest for ' || a.cname || ' is: ' || i);
+            ELSIF a.amount >= 500000 THEN
+                i := a.amount * 0.15;  -- 15% interest for amount >= 500000
+                DBMS_OUTPUT.PUT_LINE('Interest for ' || a.cname || ' is: ' || i);
+            ELSE
+                DBMS_OUTPUT.PUT_LINE('Error: Invalid amount for ' || a.cname);
+            END IF;
+        END IF;
+    END LOOP;
+    CLOSE c1;  -- Close the cursor when done
+END;
+/
+
+
+

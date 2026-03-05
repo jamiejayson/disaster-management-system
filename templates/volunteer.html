@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Volunteer - Disaster Information System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #1976D2;
+            --background-color: #f8f9fa;
+            --text-color: #333;
+            --hover-color: #e3f2fd;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            background-color: var(--background-color);
+        }
+
+        .nav-column {
+            width: 250px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-brand {
+            padding: 20px 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .nav-brand h2 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            color: var(--text-color);
+        }
+
+        .nav-item i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 24px;
+            color: var(--primary-color);
+        }
+
+        .nav-item:hover {
+            background-color: var(--hover-color);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-item.active i {
+            color: white;
+        }
+
+        .nav-item a {
+            color: inherit;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            padding: 15px 30px;
+            background-color: white;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            color: var(--text-color);
+        }
+
+        .logout-btn {
+            padding: 8px 20px;
+            text-decoration: none;
+            color: var(--primary-color);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            border: 1px solid var(--primary-color);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Volunteer page specific styles */
+        .disaster-list {
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .disaster-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .disaster-info {
+            flex: 1;
+        }
+
+        .volunteer-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .volunteer-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .requests-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .requests-table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .requests-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-processing {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .status-granted {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-volunteering {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-completed {
+            background-color: #f5f5f5;
+            color: #616161;
+        }
+
+        .section-title {
+            margin: 20px 0;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .flash-message {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Navigation Menu -->
+        <div class="nav-column">
+            <div class="nav-brand">
+                <h2>Disaster Information System</h2>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('show_map') }}">
+                    <i class="fas fa-home"></i>
+                    Home
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('resources') }}">
+                    <i class="fas fa-book"></i>
+                    Resources
+                </a>
+            </div>
+            <div class="nav-item active">
+                <a href="#" onclick="showVolunteer()">
+                    <i class="fas fa-hands-helping"></i>
+                    Volunteer
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('user_info') }}">
+                    <i class="fas fa-user"></i>
+                    User Info
+                </a>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="header">
+                <div class="header-title">Volunteer</div>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-message">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <h2 class="section-title">Available Disasters to Volunteer</h2>
+            <div class="disaster-list">
+                {% for disaster in disasters %}
+                <div class="disaster-card">
+                    <div class="disaster-info">
+                        <h3>{{ disaster.disaster_type }}</h3>
+                        <p>Location: {{ disaster.location }}</p>
+                        <p>Alert Level: {{ disaster.severity_level }}</p>
+                    </div>
+                    <form method="POST" style="display: inline;">
+                        <input type="hidden" name="disaster_id" value="{{ disaster.id }}">
+                        <button type="submit" class="volunteer-btn">
+                            <i class="fas fa-hands-helping"></i> Volunteer
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+
+            <h2 class="section-title">Your Volunteer Requests</h2>
+            <table class="requests-table">
+                <thead>
+                    <tr>
+                        <th>Disaster Type</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for request in volunteer_requests %}
+                    <tr>
+                        <td>{{ request.disaster_type }}</td>
+                        <td>{{ request.location }}</td>
+                        <td>
+                            <span class="status-badge 
+                                {% if request.status == 'Request Processing' %}status-processing
+                                {% elif request.status == 'Request Granted' %}status-granted
+                                {% elif request.status == 'Volunteering' %}status-volunteering
+                                {% else %}status-completed{% endif %}">
+                                {{ request.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function showResources() {
+            window.location.href = '/resources';
+        }
+
+        function showVolunteer() {
+            window.location.href = '/volunteer';
+        }
+    </script>
+</body>
+</html> 

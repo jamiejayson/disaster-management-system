@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Disaster Information System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #1976D2;
+            --background-color: #f8f9fa;
+            --text-color: #333;
+            --hover-color: #e3f2fd;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            background-color: var(--background-color);
+        }
+
+        .nav-column {
+            width: 250px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-brand {
+            padding: 20px 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .nav-brand h2 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            color: var(--text-color);
+        }
+
+        .nav-item i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 24px;
+            color: var(--primary-color);
+        }
+
+        .nav-item:hover {
+            background-color: var(--hover-color);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-item.active i {
+            color: white;
+        }
+
+        .nav-item a {
+            color: inherit;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            padding: 15px 30px;
+            background-color: white;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            color: var(--text-color);
+        }
+
+        .logout-btn {
+            padding: 8px 20px;
+            text-decoration: none;
+            color: var(--primary-color);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            border: 1px solid var(--primary-color);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        #map {
+            width: calc(100% - 40px);
+            height: 400px;
+            margin: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .alert-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin: 20px;
+        }
+
+        .alert-table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .alert-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            word-wrap: break-word;
+            vertical-align: top;
+        }
+
+        /* Column width adjustments */
+        .alert-table th:nth-child(1),
+        .alert-table td:nth-child(1) {
+            width: 12%;
+        }
+
+        .alert-table th:nth-child(2),
+        .alert-table td:nth-child(2) {
+            width: 15%;
+        }
+
+        .alert-table th:nth-child(3),
+        .alert-table td:nth-child(3) {
+            width: 15%;
+        }
+
+        .alert-table th:nth-child(4),
+        .alert-table td:nth-child(4) {
+            width: 40%;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .alert-table th:nth-child(5),
+        .alert-table td:nth-child(5) {
+            width: 18%;
+            white-space: nowrap;
+        }
+
+        .alert-table tr:hover {
+            background-color: var(--hover-color);
+        }
+
+        .add-disaster-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 20px;
+            font-size: 14px;
+        }
+
+        .add-disaster-btn:hover {
+            background-color: #45a049;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0 5px;
+            font-size: 12px;
+        }
+
+        .edit-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--background-color);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .close-btn {
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: var(--text-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        #modal-map {
+            width: 100%;
+            height: 250px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+        }
+
+        .coords-display {
+            background-color: #fff3cd;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #856404;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+        }
+
+        .coords-display.selected {
+            background-color: #e3f2fd;
+            color: #1976D2;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .cancel-btn {
+            background-color: #f0f0f0;
+            color: var(--text-color);
+            border: 1px solid #ddd;
+        }
+
+        .cancel-btn:hover {
+            background-color: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="nav-column">
+            <div class="nav-brand">
+                <h2>Disaster Information System</h2>
+            </div>
+            <div class="nav-item active">
+                <a href="{{ url_for('show_map') }}">
+                    <i class="fas fa-home"></i>
+                    Home
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" onclick="showResources()">
+                    <i class="fas fa-book"></i>
+                    Resource Management
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" onclick="showVolunteer()">
+                    <i class="fas fa-hands-helping"></i>
+                    Volunteer Management
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('user_info') }}">
+                    <i class="fas fa-users"></i>
+                    User Management
+                </a>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="header">
+                <div class="header-title">Admin Dashboard</div>
+                <button onclick="syncGDACS()" class="logout-btn" style="background-color: #ff9800; color: white; margin-right: 10px;" title="Fetch recent disasters from GDACS API">
+                    <i class="fas fa-sync-alt"></i> Sync GDACS
+                </button>
+                <button onclick="cleanupGDACS()" class="logout-btn" style="background-color: #f44336; color: white; margin-right: 10px;" title="Delete all GDACS disasters to prepare for fresh sync">
+                    <i class="fas fa-trash"></i> Cleanup GDACS
+                </button>
+                <button onclick="openAddDisasterModal()" class="logout-btn" style="background-color: #4caf50; color: white; margin-right: 10px;">
+                    <i class="fas fa-plus"></i> Add Disaster
+                </button>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+
+            <div id="map"></div>
+
+            <div class="table-container">
+                <table class="alert-table">
+                    <thead>
+                        <tr>
+                            <th>Severity Level</th>
+                            <th>Disaster Type</th>
+                            <th>Location</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for disaster in disasters %}
+                        <tr>
+                            <td>{{ disaster.severity_level or 'N/A' }}</td>
+                            <td>{{ disaster.disaster_type }}</td>
+                            <td>{{ disaster.location }}</td>
+                            <td>{{ disaster.description or 'N/A' }}</td>
+                            <td>
+                                <button class="action-btn delete-btn" onclick="deleteDisaster({{ disaster.id }})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Disaster Modal -->
+    <div id="addDisasterModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title"><i class="fas fa-plus-circle"></i> Add New Disaster</h2>
+                <button class="close-btn" onclick="closeAddDisasterModal()">&times;</button>
+            </div>
+
+            <form id="addDisasterForm" method="POST" action="{{ url_for('add_disaster') }}">
+                <div class="form-group">
+                    <label for="disaster_type">Disaster Type *</label>
+                    <input type="text" id="disaster_type" name="disaster_type" required 
+                           placeholder="e.g., Flood, Earthquake, Fire, Tornado">
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location *</label>
+                    <input type="text" id="location" name="location" required 
+                           placeholder="e.g., New York, USA">
+                </div>
+
+                <div class="form-group">
+                    <label>Select Location on Map *</label>
+                    <div id="modal-map"></div>
+                    <div class="coords-display" id="coords-display">
+                        <i class="fas fa-location-dot"></i> Click on the map to select disaster coordinates
+                    </div>
+                    <input type="hidden" id="latitude" name="latitude">
+                    <input type="hidden" id="longitude" name="longitude">
+                </div>
+
+                <div class="form-group">
+                    <label for="severity_level">Severity Level</label>
+                    <select id="severity_level" name="severity_level">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" 
+                              placeholder="Provide details about the disaster..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="submit-btn" id="submit-btn" disabled>
+                        <i class="fas fa-check"></i> Add Disaster
+                    </button>
+                    <button type="button" class="cancel-btn" onclick="closeAddDisasterModal()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Main Map (Dashboard)
+        var map = L.map('map').setView([20, 0], 2);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Function to get marker color and icon based on severity level
+        function getSeverityIcon(severity) {
+            var color, textColor;
+            
+            if (severity && typeof severity === 'string') {
+                var sev = severity.toLowerCase();
+                if (sev.includes('red')) {
+                    color = '#f44336';  // Red
+                    textColor = 'white';
+                } else if (sev.includes('orange')) {
+                    color = '#ff9800';  // Orange
+                    textColor = 'white';
+                } else if (sev.includes('green')) {
+                    color = '#4caf50';  // Green
+                    textColor = 'white';
+                } else {
+                    color = '#2196f3';  // Blue (default)
+                    textColor = 'white';
+                }
+            } else {
+                color = '#2196f3';  // Blue (default)
+                textColor = 'white';
+            }
+            
+            return L.divIcon({
+                html: '<div style="background-color: ' + color + '; color: ' + textColor + '; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); font-weight: bold;"><i class="fas fa-exclamation" style="font-size: 14px;"></i></div>',
+                iconSize: [30, 30],
+                className: 'custom-marker'
+            });
+        }
+
+        // Load disasters from Flask and add markers dynamically
+        var markers = [];
+        {% for disaster in disasters %}
+            {% if disaster.latitude and disaster.longitude %}
+                var icon = getSeverityIcon('{{ disaster.severity_level }}');
+                var marker = L.marker([{{ disaster.latitude }}, {{ disaster.longitude }}], {icon: icon}).addTo(map)
+                    .bindPopup('<strong>{{ disaster.disaster_type }}</strong><br>{{ disaster.location }}<br><em>Severity: {{ disaster.severity_level }}</em>');
+                markers.push(marker);
+            {% endif %}
+        {% endfor %}
+
+        // Modal Map (Add Disaster)
+        var modalMap = null;
+        var selectedMarker = null;
+        var selectedLat = null;
+        var selectedLng = null;
+
+        function openAddDisasterModal() {
+            document.getElementById('addDisasterModal').style.display = 'block';
+            
+            // Initialize modal map after modal is visible
+            setTimeout(function() {
+                if (!modalMap) {
+                    modalMap = L.map('modal-map').setView([20, 0], 2);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap contributors'
+                    }).addTo(modalMap);
+
+                    // Handle map click to select coordinates
+                    modalMap.on('click', function(e) {
+                        selectedLat = e.latlng.lat;
+                        selectedLng = e.latlng.lng;
+
+                        // Remove previous marker if it exists
+                        if (selectedMarker) {
+                            modalMap.removeLayer(selectedMarker);
+                        }
+
+                        // Add new marker
+                        selectedMarker = L.marker([selectedLat, selectedLng]).addTo(modalMap)
+                            .bindPopup('Selected Location<br>Lat: ' + selectedLat.toFixed(6) + '<br>Lng: ' + selectedLng.toFixed(6))
+                            .openPopup();
+
+                        // Update hidden inputs
+                        document.getElementById('latitude').value = selectedLat;
+                        document.getElementById('longitude').value = selectedLng;
+
+                        // Update display
+                        document.getElementById('coords-display').innerHTML = 
+                            '<i class="fas fa-check-circle"></i> <strong>Selected:</strong> ' + selectedLat.toFixed(6) + ', ' + selectedLng.toFixed(6);
+                        document.getElementById('coords-display').classList.add('selected');
+
+                        // Enable submit button
+                        document.getElementById('submit-btn').disabled = false;
+                    });
+                }
+            }, 100);
+        }
+
+        function closeAddDisasterModal() {
+            document.getElementById('addDisasterModal').style.display = 'none';
+            // Reset form and map
+            resetAddDisasterForm();
+        }
+
+        function resetAddDisasterForm() {
+            document.getElementById('addDisasterForm').reset();
+            document.getElementById('latitude').value = '';
+            document.getElementById('longitude').value = '';
+            document.getElementById('coords-display').innerHTML = 
+                '<i class="fas fa-location-dot"></i> Click on the map to select disaster coordinates';
+            document.getElementById('coords-display').classList.remove('selected');
+            document.getElementById('submit-btn').disabled = true;
+            selectedLat = null;
+            selectedLng = null;
+            if (selectedMarker && modalMap) {
+                modalMap.removeLayer(selectedMarker);
+                selectedMarker = null;
+            }
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            var modal = document.getElementById('addDisasterModal');
+            if (event.target === modal) {
+                closeAddDisasterModal();
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('addDisasterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!document.getElementById('latitude').value || !document.getElementById('longitude').value) {
+                alert('Please select a location on the map!');
+                return;
+            }
+
+            // Collect form data
+            var formData = new FormData(this);
+
+            // Submit via AJAX
+            fetch('{{ url_for("add_disaster") }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Reload page to show new disaster
+                    setTimeout(() => {
+                        location.reload();
+                    }, 500);
+                } else {
+                    alert('Error adding disaster!');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error adding disaster!');
+            });
+        });
+
+        function showResources() {
+            window.location.href = '/resources';
+        }
+
+        function showVolunteer() {
+            window.location.href = '/volunteer';
+        }
+
+        function editDisaster(disasterId) {
+            alert('Edit function for disaster ' + disasterId + ' will be implemented');
+        }
+
+        function deleteDisaster(disasterId) {
+            if (!confirm('Are you sure you want to delete this disaster? This action cannot be undone.')) {
+                return;
+            }
+
+            // Use fetch to delete without navigation
+            fetch('/delete-disaster', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: 'disaster_id=' + disasterId
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✓ Disaster deleted successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error occurred'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error deleting disaster: ' + error.message);
+            });
+        }
+
+        function syncGDACS() {
+            // Confirm before syncing
+            if (!confirm('Sync recent disasters from GDACS API? This may add or update multiple disasters.')) {
+                return;
+            }
+
+            // Disable button and show loading state
+            var syncBtn = event.target.closest('button');
+            var originalText = syncBtn.innerHTML;
+            syncBtn.disabled = true;
+            syncBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+
+            // Send POST request to sync GDACS
+            fetch('/sync-gdacs', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✓ GDACS sync started! Disasters are being fetched in the background.\nPlease refresh the page in a few seconds to see new disasters.');
+                    // Refresh page after 3 seconds
+                    setTimeout(function() {
+                        location.reload();
+                    }, 3000);
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error occurred'));
+                }
+            })
+            .catch(error => {
+                alert('Error syncing GDACS: ' + error.message);
+            })
+            .finally(() => {
+                // Restore button state
+                syncBtn.disabled = false;
+                syncBtn.innerHTML = originalText;
+            });
+        }
+
+        function cleanupGDACS() {
+            // Confirm before cleanup
+            if (!confirm('Delete all GDACS disasters to prepare for fresh sync?\n\nThis will also delete all related volunteer and resource requests for these disasters.')) {
+                return;
+            }
+
+            // Disable button and show loading state
+            var cleanupBtn = event.target.closest('button');
+            var originalText = cleanupBtn.innerHTML;
+            cleanupBtn.disabled = true;
+            cleanupBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cleaning...';
+
+            // Send POST request to cleanup GDACS
+            fetch('/cleanup-gdacs', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success || data.message) {
+                    alert('✓ GDACS cleanup completed!\n' + (data.message || data.success));
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error occurred'));
+                }
+            })
+            .catch(error => {
+                alert('Error cleaning up GDACS: ' + error.message);
+            })
+            .finally(() => {
+                // Restore button state
+                cleanupBtn.disabled = false;
+                cleanupBtn.innerHTML = originalText;
+            });
+        }
+    </script>
+</body>
+</html> 

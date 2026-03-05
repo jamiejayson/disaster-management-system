@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resource Requests - Disaster Information System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #1976D2;
+            --background-color: #f8f9fa;
+            --text-color: #333;
+            --hover-color: #e3f2fd;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            background-color: var(--background-color);
+        }
+
+        .nav-column {
+            width: 250px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-brand {
+            padding: 20px 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .nav-brand h2 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            color: var(--text-color);
+        }
+
+        .nav-item i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 24px;
+            color: var(--primary-color);
+        }
+
+        .nav-item:hover {
+            background-color: var(--hover-color);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-item.active i {
+            color: white;
+        }
+
+        .nav-item a {
+            color: inherit;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            padding: 15px 30px;
+            background-color: white;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            color: var(--text-color);
+        }
+
+        .logout-btn {
+            padding: 8px 20px;
+            text-decoration: none;
+            color: var(--primary-color);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            border: 1px solid var(--primary-color);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .request-form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        select.form-control {
+            background-color: white;
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .requests-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .requests-table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .requests-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .flash-message {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Navigation Menu -->
+        <div class="nav-column">
+            <div class="nav-brand">
+                <h2>Disaster Information System</h2>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('show_map') }}">
+                    <i class="fas fa-home"></i>
+                    Home
+                </a>
+            </div>
+            <div class="nav-item active">
+                <a href="{{ url_for('resources') }}">
+                    <i class="fas fa-book"></i>
+                    Resources
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('volunteer') }}">
+                    <i class="fas fa-hands-helping"></i>
+                    Volunteer
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('user_info') }}">
+                    <i class="fas fa-user"></i>
+                    User Info
+                </a>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="header">
+                <div class="header-title">Resource Requests</div>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-message">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="request-form">
+                <form method="POST">
+                    <div class="form-group">
+                        <label for="disaster_id">Select Disaster</label>
+                        <select name="disaster_id" id="disaster_id" class="form-control" required>
+                            <option value="">Select a disaster...</option>
+                            {% for disaster in disasters %}
+                            <option value="{{ disaster.id }}">
+                                {{ disaster.disaster_type }} - {{ disaster.location }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="resource_category">Resource Category</label>
+                        <select name="resource_category" id="resource_category" class="form-control" required>
+                            <option value="">Select a category...</option>
+                            <option value="Food">Food</option>
+                            <option value="Shelter">Shelter</option>
+                            <option value="Manpower">Manpower</option>
+                            <option value="Search and Rescue Equipment">Search and Rescue Equipment</option>
+                            <option value="Tools">Tools</option>
+                            <option value="Communication Devices">Communication Devices</option>
+                            <option value="Medicine">Medicine</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="resource_details">Resource Details</label>
+                        <textarea name="resource_details" id="resource_details" 
+                                class="form-control" required
+                                placeholder="Please describe the resources you need..."></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i> Submit Request
+                    </button>
+                </form>
+            </div>
+
+            <table class="requests-table">
+                <thead>
+                    <tr>
+                        <th>Disaster</th>
+                        <th>Resource Category</th>
+                        <th>Details</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for request in resource_requests %}
+                    <tr>
+                        <td>{{ request.disaster_type }} - {{ request.location }}</td>
+                        <td>{{ request.resource_category }}</td>
+                        <td>{{ request.resource_details }}</td>
+                        <td><span class="status-badge">{{ request.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function showResources() {
+            window.location.href = '/resources';
+        }
+
+        function showVolunteer() {
+            window.location.href = '/volunteer';
+        }
+    </script>
+</body>
+</html> 

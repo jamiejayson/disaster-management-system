@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Information - Admin View</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #1976D2;
+            --background-color: #f8f9fa;
+            --text-color: #333;
+            --hover-color: #e3f2fd;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            background-color: var(--background-color);
+        }
+
+        .nav-column {
+            width: 250px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-brand {
+            padding: 20px 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .nav-brand h2 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            color: var(--text-color);
+        }
+
+        .nav-item i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 24px;
+            color: var(--primary-color);
+        }
+
+        .nav-item:hover {
+            background-color: var(--hover-color);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-item.active i {
+            color: white;
+        }
+
+        .nav-item a {
+            color: inherit;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            padding: 15px 30px;
+            background-color: white;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            color: var(--text-color);
+        }
+
+        .logout-btn {
+            padding: 8px 20px;
+            text-decoration: none;
+            color: var(--primary-color);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            border: 1px solid var(--primary-color);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .admin-table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .admin-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .admin-table tr:hover {
+            background-color: var(--hover-color);
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-complete {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-incomplete {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .verified-badge {
+            background-color: #4caf50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .not-verified-badge {
+            background-color: #ff9800;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-verify {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .btn-verify:hover {
+            background-color: #45a049;
+        }
+
+        .btn-unverify {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .btn-unverify:hover {
+            background-color: #e68900;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Navigation Menu -->
+        <div class="nav-column">
+            <div class="nav-brand">
+                <h2>Disaster Information System</h2>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('show_map') }}">
+                    <i class="fas fa-home"></i>
+                    Home
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" onclick="showResources()">
+                    <i class="fas fa-book"></i>
+                    Resource Management
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" onclick="showVolunteer()">
+                    <i class="fas fa-hands-helping"></i>
+                    Volunteer Management
+                </a>
+            </div>
+            <div class="nav-item active">
+                <a href="{{ url_for('user_info') }}">
+                    <i class="fas fa-users"></i>
+                    User Management
+                </a>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="header">
+                <div class="header-title">User Information Management</div>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Country</th>
+                            <th>State</th>
+                            <th>Phone Number</th>
+                            <th>Profile Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        {% for user in users_info %}
+                        <tr>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.first_name or 'Not set' }}</td>
+                            <td>{{ user.last_name or 'Not set' }}</td>
+                            <td>{{ user.country or 'Not set' }}</td>
+                            <td>{{ user.state or 'Not set' }}</td>
+                            <td>{{ user.phone_number or 'Not set' }}</td>
+                            <td>
+                                <span class="status-badge {{ 'status-complete' if user.first_name else 'status-incomplete' }}">
+                                    {{ 'Complete' if user.first_name else 'Incomplete' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showResources() {
+            window.location.href = '/resources';
+        }
+
+        function showVolunteer() {
+            window.location.href = '/volunteer';
+        }
+    </script>
+</body>
+</html> 

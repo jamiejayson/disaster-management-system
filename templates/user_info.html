@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Information - Disaster Information System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #1976D2;
+            --background-color: #f8f9fa;
+            --text-color: #333;
+            --hover-color: #e3f2fd;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            background-color: var(--background-color);
+        }
+
+        .nav-column {
+            width: 250px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-brand {
+            padding: 20px 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .nav-brand h2 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            color: var(--text-color);
+        }
+
+        .nav-item i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 24px;
+            color: var(--primary-color);
+        }
+
+        .nav-item:hover {
+            background-color: var(--hover-color);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-item.active i {
+            color: white;
+        }
+
+        .nav-item a {
+            color: inherit;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .user-info-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .save-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+
+        .save-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .flash-message {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .user-info-display {
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-label {
+            width: 150px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .info-value {
+            flex: 1;
+            color: #666;
+        }
+
+        .edit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .edit-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .header {
+            padding: 15px 30px;
+            background-color: white;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Navigation Menu -->
+        <div class="nav-column">
+            <div class="nav-brand">
+                <h2>Disaster Information System</h2>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('show_map') }}">
+                    <i class="fas fa-home"></i>
+                    Home
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" onclick="showResources()">
+                    <i class="fas fa-book"></i>
+                    Resources
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" onclick="showVolunteer()">
+                    <i class="fas fa-hands-helping"></i>
+                    Volunteer
+                </a>
+            </div>
+            <div class="nav-item active">
+                <a href="{{ url_for('user_info') }}">
+                    <i class="fas fa-user"></i>
+                    User Info
+                </a>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="header">
+                <h2>User Information</h2>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-message">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Display Mode -->
+            <div class="user-info-display" id="displayMode">
+                <div class="info-row">
+                    <div class="info-label">First Name</div>
+                    <div class="info-value">{{ user_info.first_name if user_info else 'Not set' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Last Name</div>
+                    <div class="info-value">{{ user_info.last_name if user_info else 'Not set' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Country</div>
+                    <div class="info-value">{{ user_info.country if user_info else 'Not set' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">State</div>
+                    <div class="info-value">{{ user_info.state if user_info else 'Not set' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Phone Number</div>
+                    <div class="info-value">{{ user_info.phone_number if user_info else 'Not set' }}</div>
+                </div>
+                <button class="edit-btn" onclick="toggleEditMode()">
+                    <i class="fas fa-edit"></i> Edit User Info
+                </button>
+            </div>
+
+            <!-- Edit Mode -->
+            <div class="form-container" id="editMode">
+                <div class="user-info-display">
+                    <form method="POST" action="{{ url_for('user_info') }}">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" name="first_name" value="{{ user_info.first_name if user_info else '' }}" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" name="last_name" value="{{ user_info.last_name if user_info else '' }}" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Country</label>
+                            <select name="country" required>
+                                <option value="">-- Select your country --</option>
+                                <option value="Afghanistan" {% if user_info and user_info.country == 'Afghanistan' %}selected{% endif %}>Afghanistan</option>
+                                <option value="Albania" {% if user_info and user_info.country == 'Albania' %}selected{% endif %}>Albania</option>
+                                <option value="Algeria" {% if user_info and user_info.country == 'Algeria' %}selected{% endif %}>Algeria</option>
+                                <option value="Andorra" {% if user_info and user_info.country == 'Andorra' %}selected{% endif %}>Andorra</option>
+                                <option value="Angola" {% if user_info and user_info.country == 'Angola' %}selected{% endif %}>Angola</option>
+                                <option value="Argentina" {% if user_info and user_info.country == 'Argentina' %}selected{% endif %}>Argentina</option>
+                                <option value="Armenia" {% if user_info and user_info.country == 'Armenia' %}selected{% endif %}>Armenia</option>
+                                <option value="Australia" {% if user_info and user_info.country == 'Australia' %}selected{% endif %}>Australia</option>
+                                <option value="Austria" {% if user_info and user_info.country == 'Austria' %}selected{% endif %}>Austria</option>
+                                <option value="Azerbaijan" {% if user_info and user_info.country == 'Azerbaijan' %}selected{% endif %}>Azerbaijan</option>
+                                <option value="Bahamas" {% if user_info and user_info.country == 'Bahamas' %}selected{% endif %}>Bahamas</option>
+                                <option value="Bahrain" {% if user_info and user_info.country == 'Bahrain' %}selected{% endif %}>Bahrain</option>
+                                <option value="Bangladesh" {% if user_info and user_info.country == 'Bangladesh' %}selected{% endif %}>Bangladesh</option>
+                                <option value="Barbados" {% if user_info and user_info.country == 'Barbados' %}selected{% endif %}>Barbados</option>
+                                <option value="Belarus" {% if user_info and user_info.country == 'Belarus' %}selected{% endif %}>Belarus</option>
+                                <option value="Belgium" {% if user_info and user_info.country == 'Belgium' %}selected{% endif %}>Belgium</option>
+                                <option value="Belize" {% if user_info and user_info.country == 'Belize' %}selected{% endif %}>Belize</option>
+                                <option value="Benin" {% if user_info and user_info.country == 'Benin' %}selected{% endif %}>Benin</option>
+                                <option value="Bhutan" {% if user_info and user_info.country == 'Bhutan' %}selected{% endif %}>Bhutan</option>
+                                <option value="Bolivia" {% if user_info and user_info.country == 'Bolivia' %}selected{% endif %}>Bolivia</option>
+                                <option value="Bosnia and Herzegovina" {% if user_info and user_info.country == 'Bosnia and Herzegovina' %}selected{% endif %}>Bosnia and Herzegovina</option>
+                                <option value="Botswana" {% if user_info and user_info.country == 'Botswana' %}selected{% endif %}>Botswana</option>
+                                <option value="Brazil" {% if user_info and user_info.country == 'Brazil' %}selected{% endif %}>Brazil</option>
+                                <option value="Brunei" {% if user_info and user_info.country == 'Brunei' %}selected{% endif %}>Brunei</option>
+                                <option value="Bulgaria" {% if user_info and user_info.country == 'Bulgaria' %}selected{% endif %}>Bulgaria</option>
+                                <option value="Burkina Faso" {% if user_info and user_info.country == 'Burkina Faso' %}selected{% endif %}>Burkina Faso</option>
+                                <option value="Burundi" {% if user_info and user_info.country == 'Burundi' %}selected{% endif %}>Burundi</option>
+                                <option value="Cambodia" {% if user_info and user_info.country == 'Cambodia' %}selected{% endif %}>Cambodia</option>
+                                <option value="Cameroon" {% if user_info and user_info.country == 'Cameroon' %}selected{% endif %}>Cameroon</option>
+                                <option value="Canada" {% if user_info and user_info.country == 'Canada' %}selected{% endif %}>Canada</option>
+                                <option value="Cape Verde" {% if user_info and user_info.country == 'Cape Verde' %}selected{% endif %}>Cape Verde</option>
+                                <option value="Central African Republic" {% if user_info and user_info.country == 'Central African Republic' %}selected{% endif %}>Central African Republic</option>
+                                <option value="Chad" {% if user_info and user_info.country == 'Chad' %}selected{% endif %}>Chad</option>
+                                <option value="Chile" {% if user_info and user_info.country == 'Chile' %}selected{% endif %}>Chile</option>
+                                <option value="China" {% if user_info and user_info.country == 'China' %}selected{% endif %}>China</option>
+                                <option value="Colombia" {% if user_info and user_info.country == 'Colombia' %}selected{% endif %}>Colombia</option>
+                                <option value="Comoros" {% if user_info and user_info.country == 'Comoros' %}selected{% endif %}>Comoros</option>
+                                <option value="Congo" {% if user_info and user_info.country == 'Congo' %}selected{% endif %}>Congo</option>
+                                <option value="Costa Rica" {% if user_info and user_info.country == 'Costa Rica' %}selected{% endif %}>Costa Rica</option>
+                                <option value="Croatia" {% if user_info and user_info.country == 'Croatia' %}selected{% endif %}>Croatia</option>
+                                <option value="Cuba" {% if user_info and user_info.country == 'Cuba' %}selected{% endif %}>Cuba</option>
+                                <option value="Cyprus" {% if user_info and user_info.country == 'Cyprus' %}selected{% endif %}>Cyprus</option>
+                                <option value="Czech Republic" {% if user_info and user_info.country == 'Czech Republic' %}selected{% endif %}>Czech Republic</option>
+                                <option value="Denmark" {% if user_info and user_info.country == 'Denmark' %}selected{% endif %}>Denmark</option>
+                                <option value="Djibouti" {% if user_info and user_info.country == 'Djibouti' %}selected{% endif %}>Djibouti</option>
+                                <option value="Dominica" {% if user_info and user_info.country == 'Dominica' %}selected{% endif %}>Dominica</option>
+                                <option value="Dominican Republic" {% if user_info and user_info.country == 'Dominican Republic' %}selected{% endif %}>Dominican Republic</option>
+                                <option value="Ecuador" {% if user_info and user_info.country == 'Ecuador' %}selected{% endif %}>Ecuador</option>
+                                <option value="Egypt" {% if user_info and user_info.country == 'Egypt' %}selected{% endif %}>Egypt</option>
+                                <option value="El Salvador" {% if user_info and user_info.country == 'El Salvador' %}selected{% endif %}>El Salvador</option>
+                                <option value="Equatorial Guinea" {% if user_info and user_info.country == 'Equatorial Guinea' %}selected{% endif %}>Equatorial Guinea</option>
+                                <option value="Eritrea" {% if user_info and user_info.country == 'Eritrea' %}selected{% endif %}>Eritrea</option>
+                                <option value="Estonia" {% if user_info and user_info.country == 'Estonia' %}selected{% endif %}>Estonia</option>
+                                <option value="Ethiopia" {% if user_info and user_info.country == 'Ethiopia' %}selected{% endif %}>Ethiopia</option>
+                                <option value="Fiji" {% if user_info and user_info.country == 'Fiji' %}selected{% endif %}>Fiji</option>
+                                <option value="Finland" {% if user_info and user_info.country == 'Finland' %}selected{% endif %}>Finland</option>
+                                <option value="France" {% if user_info and user_info.country == 'France' %}selected{% endif %}>France</option>
+                                <option value="Gabon" {% if user_info and user_info.country == 'Gabon' %}selected{% endif %}>Gabon</option>
+                                <option value="Gambia" {% if user_info and user_info.country == 'Gambia' %}selected{% endif %}>Gambia</option>
+                                <option value="Georgia" {% if user_info and user_info.country == 'Georgia' %}selected{% endif %}>Georgia</option>
+                                <option value="Germany" {% if user_info and user_info.country == 'Germany' %}selected{% endif %}>Germany</option>
+                                <option value="Ghana" {% if user_info and user_info.country == 'Ghana' %}selected{% endif %}>Ghana</option>
+                                <option value="Greece" {% if user_info and user_info.country == 'Greece' %}selected{% endif %}>Greece</option>
+                                <option value="Grenada" {% if user_info and user_info.country == 'Grenada' %}selected{% endif %}>Grenada</option>
+                                <option value="Guatemala" {% if user_info and user_info.country == 'Guatemala' %}selected{% endif %}>Guatemala</option>
+                                <option value="Guinea" {% if user_info and user_info.country == 'Guinea' %}selected{% endif %}>Guinea</option>
+                                <option value="Guinea-Bissau" {% if user_info and user_info.country == 'Guinea-Bissau' %}selected{% endif %}>Guinea-Bissau</option>
+                                <option value="Guyana" {% if user_info and user_info.country == 'Guyana' %}selected{% endif %}>Guyana</option>
+                                <option value="Haiti" {% if user_info and user_info.country == 'Haiti' %}selected{% endif %}>Haiti</option>
+                                <option value="Honduras" {% if user_info and user_info.country == 'Honduras' %}selected{% endif %}>Honduras</option>
+                                <option value="Hungary" {% if user_info and user_info.country == 'Hungary' %}selected{% endif %}>Hungary</option>
+                                <option value="Iceland" {% if user_info and user_info.country == 'Iceland' %}selected{% endif %}>Iceland</option>
+                                <option value="India" {% if user_info and user_info.country == 'India' %}selected{% endif %}>India</option>
+                                <option value="Indonesia" {% if user_info and user_info.country == 'Indonesia' %}selected{% endif %}>Indonesia</option>
+                                <option value="Iran" {% if user_info and user_info.country == 'Iran' %}selected{% endif %}>Iran</option>
+                                <option value="Iraq" {% if user_info and user_info.country == 'Iraq' %}selected{% endif %}>Iraq</option>
+                                <option value="Ireland" {% if user_info and user_info.country == 'Ireland' %}selected{% endif %}>Ireland</option>
+                                <option value="Israel" {% if user_info and user_info.country == 'Israel' %}selected{% endif %}>Israel</option>
+                                <option value="Italy" {% if user_info and user_info.country == 'Italy' %}selected{% endif %}>Italy</option>
+                                <option value="Jamaica" {% if user_info and user_info.country == 'Jamaica' %}selected{% endif %}>Jamaica</option>
+                                <option value="Japan" {% if user_info and user_info.country == 'Japan' %}selected{% endif %}>Japan</option>
+                                <option value="Jordan" {% if user_info and user_info.country == 'Jordan' %}selected{% endif %}>Jordan</option>
+                                <option value="Kazakhstan" {% if user_info and user_info.country == 'Kazakhstan' %}selected{% endif %}>Kazakhstan</option>
+                                <option value="Kenya" {% if user_info and user_info.country == 'Kenya' %}selected{% endif %}>Kenya</option>
+                                <option value="Kiribati" {% if user_info and user_info.country == 'Kiribati' %}selected{% endif %}>Kiribati</option>
+                                <option value="Kosovo" {% if user_info and user_info.country == 'Kosovo' %}selected{% endif %}>Kosovo</option>
+                                <option value="Kuwait" {% if user_info and user_info.country == 'Kuwait' %}selected{% endif %}>Kuwait</option>
+                                <option value="Kyrgyzstan" {% if user_info and user_info.country == 'Kyrgyzstan' %}selected{% endif %}>Kyrgyzstan</option>
+                                <option value="Laos" {% if user_info and user_info.country == 'Laos' %}selected{% endif %}>Laos</option>
+                                <option value="Latvia" {% if user_info and user_info.country == 'Latvia' %}selected{% endif %}>Latvia</option>
+                                <option value="Lebanon" {% if user_info and user_info.country == 'Lebanon' %}selected{% endif %}>Lebanon</option>
+                                <option value="Lesotho" {% if user_info and user_info.country == 'Lesotho' %}selected{% endif %}>Lesotho</option>
+                                <option value="Liberia" {% if user_info and user_info.country == 'Liberia' %}selected{% endif %}>Liberia</option>
+                                <option value="Libya" {% if user_info and user_info.country == 'Libya' %}selected{% endif %}>Libya</option>
+                                <option value="Liechtenstein" {% if user_info and user_info.country == 'Liechtenstein' %}selected{% endif %}>Liechtenstein</option>
+                                <option value="Lithuania" {% if user_info and user_info.country == 'Lithuania' %}selected{% endif %}>Lithuania</option>
+                                <option value="Luxembourg" {% if user_info and user_info.country == 'Luxembourg' %}selected{% endif %}>Luxembourg</option>
+                                <option value="Madagascar" {% if user_info and user_info.country == 'Madagascar' %}selected{% endif %}>Madagascar</option>
+                                <option value="Malawi" {% if user_info and user_info.country == 'Malawi' %}selected{% endif %}>Malawi</option>
+                                <option value="Malaysia" {% if user_info and user_info.country == 'Malaysia' %}selected{% endif %}>Malaysia</option>
+                                <option value="Maldives" {% if user_info and user_info.country == 'Maldives' %}selected{% endif %}>Maldives</option>
+                                <option value="Mali" {% if user_info and user_info.country == 'Mali' %}selected{% endif %}>Mali</option>
+                                <option value="Malta" {% if user_info and user_info.country == 'Malta' %}selected{% endif %}>Malta</option>
+                                <option value="Marshall Islands" {% if user_info and user_info.country == 'Marshall Islands' %}selected{% endif %}>Marshall Islands</option>
+                                <option value="Mauritania" {% if user_info and user_info.country == 'Mauritania' %}selected{% endif %}>Mauritania</option>
+                                <option value="Mauritius" {% if user_info and user_info.country == 'Mauritius' %}selected{% endif %}>Mauritius</option>
+                                <option value="Mexico" {% if user_info and user_info.country == 'Mexico' %}selected{% endif %}>Mexico</option>
+                                <option value="Micronesia" {% if user_info and user_info.country == 'Micronesia' %}selected{% endif %}>Micronesia</option>
+                                <option value="Moldova" {% if user_info and user_info.country == 'Moldova' %}selected{% endif %}>Moldova</option>
+                                <option value="Monaco" {% if user_info and user_info.country == 'Monaco' %}selected{% endif %}>Monaco</option>
+                                <option value="Mongolia" {% if user_info and user_info.country == 'Mongolia' %}selected{% endif %}>Mongolia</option>
+                                <option value="Montenegro" {% if user_info and user_info.country == 'Montenegro' %}selected{% endif %}>Montenegro</option>
+                                <option value="Morocco" {% if user_info and user_info.country == 'Morocco' %}selected{% endif %}>Morocco</option>
+                                <option value="Mozambique" {% if user_info and user_info.country == 'Mozambique' %}selected{% endif %}>Mozambique</option>
+                                <option value="Myanmar" {% if user_info and user_info.country == 'Myanmar' %}selected{% endif %}>Myanmar</option>
+                                <option value="Namibia" {% if user_info and user_info.country == 'Namibia' %}selected{% endif %}>Namibia</option>
+                                <option value="Nauru" {% if user_info and user_info.country == 'Nauru' %}selected{% endif %}>Nauru</option>
+                                <option value="Nepal" {% if user_info and user_info.country == 'Nepal' %}selected{% endif %}>Nepal</option>
+                                <option value="Netherlands" {% if user_info and user_info.country == 'Netherlands' %}selected{% endif %}>Netherlands</option>
+                                <option value="New Zealand" {% if user_info and user_info.country == 'New Zealand' %}selected{% endif %}>New Zealand</option>
+                                <option value="Nicaragua" {% if user_info and user_info.country == 'Nicaragua' %}selected{% endif %}>Nicaragua</option>
+                                <option value="Niger" {% if user_info and user_info.country == 'Niger' %}selected{% endif %}>Niger</option>
+                                <option value="Nigeria" {% if user_info and user_info.country == 'Nigeria' %}selected{% endif %}>Nigeria</option>
+                                <option value="North Korea" {% if user_info and user_info.country == 'North Korea' %}selected{% endif %}>North Korea</option>
+                                <option value="North Macedonia" {% if user_info and user_info.country == 'North Macedonia' %}selected{% endif %}>North Macedonia</option>
+                                <option value="Norway" {% if user_info and user_info.country == 'Norway' %}selected{% endif %}>Norway</option>
+                                <option value="Oman" {% if user_info and user_info.country == 'Oman' %}selected{% endif %}>Oman</option>
+                                <option value="Pakistan" {% if user_info and user_info.country == 'Pakistan' %}selected{% endif %}>Pakistan</option>
+                                <option value="Palau" {% if user_info and user_info.country == 'Palau' %}selected{% endif %}>Palau</option>
+                                <option value="Palestine" {% if user_info and user_info.country == 'Palestine' %}selected{% endif %}>Palestine</option>
+                                <option value="Panama" {% if user_info and user_info.country == 'Panama' %}selected{% endif %}>Panama</option>
+                                <option value="Papua New Guinea" {% if user_info and user_info.country == 'Papua New Guinea' %}selected{% endif %}>Papua New Guinea</option>
+                                <option value="Paraguay" {% if user_info and user_info.country == 'Paraguay' %}selected{% endif %}>Paraguay</option>
+                                <option value="Peru" {% if user_info and user_info.country == 'Peru' %}selected{% endif %}>Peru</option>
+                                <option value="Philippines" {% if user_info and user_info.country == 'Philippines' %}selected{% endif %}>Philippines</option>
+                                <option value="Poland" {% if user_info and user_info.country == 'Poland' %}selected{% endif %}>Poland</option>
+                                <option value="Portugal" {% if user_info and user_info.country == 'Portugal' %}selected{% endif %}>Portugal</option>
+                                <option value="Qatar" {% if user_info and user_info.country == 'Qatar' %}selected{% endif %}>Qatar</option>
+                                <option value="Romania" {% if user_info and user_info.country == 'Romania' %}selected{% endif %}>Romania</option>
+                                <option value="Russia" {% if user_info and user_info.country == 'Russia' %}selected{% endif %}>Russia</option>
+                                <option value="Rwanda" {% if user_info and user_info.country == 'Rwanda' %}selected{% endif %}>Rwanda</option>
+                                <option value="Saint Kitts and Nevis" {% if user_info and user_info.country == 'Saint Kitts and Nevis' %}selected{% endif %}>Saint Kitts and Nevis</option>
+                                <option value="Saint Lucia" {% if user_info and user_info.country == 'Saint Lucia' %}selected{% endif %}>Saint Lucia</option>
+                                <option value="Saint Vincent and the Grenadines" {% if user_info and user_info.country == 'Saint Vincent and the Grenadines' %}selected{% endif %}>Saint Vincent and the Grenadines</option>
+                                <option value="Samoa" {% if user_info and user_info.country == 'Samoa' %}selected{% endif %}>Samoa</option>
+                                <option value="San Marino" {% if user_info and user_info.country == 'San Marino' %}selected{% endif %}>San Marino</option>
+                                <option value="Sao Tome and Principe" {% if user_info and user_info.country == 'Sao Tome and Principe' %}selected{% endif %}>Sao Tome and Principe</option>
+                                <option value="Saudi Arabia" {% if user_info and user_info.country == 'Saudi Arabia' %}selected{% endif %}>Saudi Arabia</option>
+                                <option value="Senegal" {% if user_info and user_info.country == 'Senegal' %}selected{% endif %}>Senegal</option>
+                                <option value="Serbia" {% if user_info and user_info.country == 'Serbia' %}selected{% endif %}>Serbia</option>
+                                <option value="Seychelles" {% if user_info and user_info.country == 'Seychelles' %}selected{% endif %}>Seychelles</option>
+                                <option value="Sierra Leone" {% if user_info and user_info.country == 'Sierra Leone' %}selected{% endif %}>Sierra Leone</option>
+                                <option value="Singapore" {% if user_info and user_info.country == 'Singapore' %}selected{% endif %}>Singapore</option>
+                                <option value="Slovakia" {% if user_info and user_info.country == 'Slovakia' %}selected{% endif %}>Slovakia</option>
+                                <option value="Slovenia" {% if user_info and user_info.country == 'Slovenia' %}selected{% endif %}>Slovenia</option>
+                                <option value="Solomon Islands" {% if user_info and user_info.country == 'Solomon Islands' %}selected{% endif %}>Solomon Islands</option>
+                                <option value="Somalia" {% if user_info and user_info.country == 'Somalia' %}selected{% endif %}>Somalia</option>
+                                <option value="South Africa" {% if user_info and user_info.country == 'South Africa' %}selected{% endif %}>South Africa</option>
+                                <option value="South Korea" {% if user_info and user_info.country == 'South Korea' %}selected{% endif %}>South Korea</option>
+                                <option value="South Sudan" {% if user_info and user_info.country == 'South Sudan' %}selected{% endif %}>South Sudan</option>
+                                <option value="Spain" {% if user_info and user_info.country == 'Spain' %}selected{% endif %}>Spain</option>
+                                <option value="Sri Lanka" {% if user_info and user_info.country == 'Sri Lanka' %}selected{% endif %}>Sri Lanka</option>
+                                <option value="Sudan" {% if user_info and user_info.country == 'Sudan' %}selected{% endif %}>Sudan</option>
+                                <option value="Suriname" {% if user_info and user_info.country == 'Suriname' %}selected{% endif %}>Suriname</option>
+                                <option value="Sweden" {% if user_info and user_info.country == 'Sweden' %}selected{% endif %}>Sweden</option>
+                                <option value="Switzerland" {% if user_info and user_info.country == 'Switzerland' %}selected{% endif %}>Switzerland</option>
+                                <option value="Syria" {% if user_info and user_info.country == 'Syria' %}selected{% endif %}>Syria</option>
+                                <option value="Taiwan" {% if user_info and user_info.country == 'Taiwan' %}selected{% endif %}>Taiwan</option>
+                                <option value="Tajikistan" {% if user_info and user_info.country == 'Tajikistan' %}selected{% endif %}>Tajikistan</option>
+                                <option value="Tanzania" {% if user_info and user_info.country == 'Tanzania' %}selected{% endif %}>Tanzania</option>
+                                <option value="Thailand" {% if user_info and user_info.country == 'Thailand' %}selected{% endif %}>Thailand</option>
+                                <option value="Timor-Leste" {% if user_info and user_info.country == 'Timor-Leste' %}selected{% endif %}>Timor-Leste</option>
+                                <option value="Togo" {% if user_info and user_info.country == 'Togo' %}selected{% endif %}>Togo</option>
+                                <option value="Tonga" {% if user_info and user_info.country == 'Tonga' %}selected{% endif %}>Tonga</option>
+                                <option value="Trinidad and Tobago" {% if user_info and user_info.country == 'Trinidad and Tobago' %}selected{% endif %}>Trinidad and Tobago</option>
+                                <option value="Tunisia" {% if user_info and user_info.country == 'Tunisia' %}selected{% endif %}>Tunisia</option>
+                                <option value="Turkey" {% if user_info and user_info.country == 'Turkey' %}selected{% endif %}>Turkey</option>
+                                <option value="Turkmenistan" {% if user_info and user_info.country == 'Turkmenistan' %}selected{% endif %}>Turkmenistan</option>
+                                <option value="Tuvalu" {% if user_info and user_info.country == 'Tuvalu' %}selected{% endif %}>Tuvalu</option>
+                                <option value="Uganda" {% if user_info and user_info.country == 'Uganda' %}selected{% endif %}>Uganda</option>
+                                <option value="Ukraine" {% if user_info and user_info.country == 'Ukraine' %}selected{% endif %}>Ukraine</option>
+                                <option value="United Arab Emirates" {% if user_info and user_info.country == 'United Arab Emirates' %}selected{% endif %}>United Arab Emirates</option>
+                                <option value="United Kingdom" {% if user_info and user_info.country == 'United Kingdom' %}selected{% endif %}>United Kingdom</option>
+                                <option value="United States" {% if user_info and user_info.country == 'United States' %}selected{% endif %}>United States</option>
+                                <option value="Uruguay" {% if user_info and user_info.country == 'Uruguay' %}selected{% endif %}>Uruguay</option>
+                                <option value="Uzbekistan" {% if user_info and user_info.country == 'Uzbekistan' %}selected{% endif %}>Uzbekistan</option>
+                                <option value="Vanuatu" {% if user_info and user_info.country == 'Vanuatu' %}selected{% endif %}>Vanuatu</option>
+                                <option value="Vatican City" {% if user_info and user_info.country == 'Vatican City' %}selected{% endif %}>Vatican City</option>
+                                <option value="Venezuela" {% if user_info and user_info.country == 'Venezuela' %}selected{% endif %}>Venezuela</option>
+                                <option value="Vietnam" {% if user_info and user_info.country == 'Vietnam' %}selected{% endif %}>Vietnam</option>
+                                <option value="Yemen" {% if user_info and user_info.country == 'Yemen' %}selected{% endif %}>Yemen</option>
+                                <option value="Zambia" {% if user_info and user_info.country == 'Zambia' %}selected{% endif %}>Zambia</option>
+                                <option value="Zimbabwe" {% if user_info and user_info.country == 'Zimbabwe' %}selected{% endif %}>Zimbabwe</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>State</label>
+                            <input type="text" name="state" value="{{ user_info.state if user_info else '' }}" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" name="phone_number" value="{{ user_info.phone_number if user_info else '' }}" required>
+                        </div>
+                        
+                        <button type="submit" class="save-btn">
+                            <i class="fas fa-save"></i> Save Information
+                        </button>
+                        <button type="button" class="edit-btn" onclick="toggleEditMode()" style="margin-left: 10px;">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleEditMode() {
+            const displayMode = document.getElementById('displayMode');
+            const editMode = document.getElementById('editMode');
+            
+            if (editMode.classList.contains('active')) {
+                editMode.classList.remove('active');
+                displayMode.style.display = 'block';
+            } else {
+                editMode.classList.add('active');
+                displayMode.style.display = 'none';
+            }
+        }
+
+        function showResources() {
+            window.location.href = '/resources';
+        }
+
+        function showVolunteer() {
+            window.location.href = '/volunteer';
+        }
+    </script>
+</body>
+</html> 

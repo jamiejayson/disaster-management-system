@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Home</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+    
+    <!-- Make sure you put this AFTER Leaflet's CSS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #1976D2;
+            --background-color: #f8f9fa;
+            --text-color: #333;
+            --hover-color: #e3f2fd;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            background-color: var(--background-color);
+        }
+        
+        .nav-column {
+            width: 250px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .nav-brand {
+            padding: 20px 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .nav-brand h2 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .nav-item {
+            padding: 12px 15px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            color: var(--text-color);
+        }
+        
+        .nav-item i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 24px;
+            color: var(--primary-color);
+        }
+        
+        .nav-item:hover {
+            background-color: var(--hover-color);
+            transform: translateX(5px);
+        }
+        
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-item.active i {
+            color: white;
+        }
+        
+        .nav-item a {
+            color: inherit;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            padding: 15px 30px;
+            background-color: white;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+        
+        .logout-btn {
+            padding: 8px 20px;
+            text-decoration: none;
+            color: var(--primary-color);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            border: 1px solid var(--primary-color);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        #map {
+            flex: 1;
+            width: 100%;
+            border-radius: 10px;
+            margin: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        #disasterTable {
+            margin: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background-color: var(--hover-color);
+        }
+
+        /* Animation classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Ensure the map container has a defined height */
+        #map {
+            flex: 1;
+            width: calc(100% - 40px);  /* Account for margins */
+            min-height: 400px;
+            border-radius: 10px;
+            margin: 20px 20px 10px 20px;  /* Reduced bottom margin */
+            box-shadow: var(--shadow);
+            z-index: 1;  /* Ensure proper z-index for Leaflet controls */
+        }
+
+        /* Style Leaflet controls to match modern design */
+        .leaflet-control-zoom {
+            border: none !important;
+            box-shadow: var(--shadow) !important;
+        }
+
+        .leaflet-control-zoom a {
+            background-color: white !important;
+            color: var(--primary-color) !important;
+        }
+
+        .leaflet-control-zoom a:hover {
+            background-color: var(--hover-color) !important;
+        }
+
+        /* Style popup to match design */
+        .leaflet-popup-content-wrapper {
+            border-radius: 8px !important;
+            box-shadow: var(--shadow) !important;
+        }
+
+        .leaflet-popup-content {
+            margin: 15px !important;
+        }
+
+        /* Add these styles to your existing CSS */
+        .alert-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .alert-table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .alert-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            word-wrap: break-word;
+            vertical-align: top;
+        }
+
+        /* Column width adjustments */
+        .alert-table th:nth-child(1),
+        .alert-table td:nth-child(1) {
+            width: 12%;
+        }
+
+        .alert-table th:nth-child(2),
+        .alert-table td:nth-child(2) {
+            width: 15%;
+        }
+
+        .alert-table th:nth-child(3),
+        .alert-table td:nth-child(3) {
+            width: 15%;
+        }
+
+        .alert-table th:nth-child(4),
+        .alert-table td:nth-child(4) {
+            width: 58%;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .alert-table tbody tr:hover {
+            background-color: var(--hover-color);
+        }
+
+        .alert-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: 500;
+            text-align: center;
+            display: inline-block;
+            min-width: 100px;
+        }
+
+        .red-alert {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .orange-alert {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .green-alert {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .location-cell {
+            max-width: 300px;
+            line-height: 1.4;
+        }
+
+        .table-container {
+            margin: 0 20px 20px 20px;
+        }
+    </style>
+
+    <!-- Add Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  </head>
+  <body>
+    <div class="main-container">
+        <div class="nav-column">
+            <div class="nav-brand">
+                <h2>Disaster Information System</h2>
+            </div>
+            <div class="nav-item active">
+                <a href="#" onclick="showHome()">
+                    <i class="fas fa-home"></i>
+                    Home
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" onclick="showResources()">
+                    <i class="fas fa-book"></i>
+                    Resources
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" onclick="showVolunteer()">
+                    <i class="fas fa-hands-helping"></i>
+                    Volunteer
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" onclick="showUserInfo()">
+                    <i class="fas fa-user"></i>
+                    User Info
+                </a>
+            </div>
+        </div>
+        
+        <div class="content-area">
+            <div class="header">
+                <div class="header-title">Dashboard</div>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+            <div id="map"></div>
+            <div class="table-container fade-in">
+                <table class="alert-table">
+                    <thead>
+                        <tr>
+                            <th>Severity Level</th>
+                            <th>Disaster Type</th>
+                            <th>Location</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for disaster in disasters %}
+                        <tr>
+                            <td>{{ disaster.severity_level or 'N/A' }}</td>
+                            <td>{{ disaster.disaster_type }}</td>
+                            <td>{{ disaster.location }}</td>
+                            <td>{{ disaster.description or 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add active class to nav items
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+
+        function showHome() {
+            updateHeaderTitle('Dashboard');
+        }
+        
+        function showResources() {
+            window.location.href = '/resources';
+        }
+        
+        function showVolunteer() {
+            window.location.href = '/volunteer';
+        }
+        
+        function showUserInfo() {
+            window.location.href = '/user-info';
+        }
+
+        function updateHeaderTitle(title) {
+            const headerTitle = document.querySelector('.header-title');
+            headerTitle.textContent = title;
+        }
+
+        // Initialize the map
+        var map = L.map('map').setView([14.5995, 120.9842], 3);
+
+        // Add the OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Function to get marker color and icon based on severity level
+        function getSeverityIcon(severity) {
+            var color, textColor;
+            
+            if (severity && typeof severity === 'string') {
+                var sev = severity.toLowerCase();
+                if (sev.includes('red')) {
+                    color = '#f44336';  // Red
+                    textColor = 'white';
+                } else if (sev.includes('orange')) {
+                    color = '#ff9800';  // Orange
+                    textColor = 'white';
+                } else if (sev.includes('green')) {
+                    color = '#4caf50';  // Green
+                    textColor = 'white';
+                } else {
+                    color = '#2196f3';  // Blue (default)
+                    textColor = 'white';
+                }
+            } else {
+                color = '#2196f3';  // Blue (default)
+                textColor = 'white';
+            }
+            
+            return L.divIcon({
+                html: '<div style="background-color: ' + color + '; color: ' + textColor + '; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); font-weight: bold;"><i class="fas fa-exclamation" style="font-size: 14px;"></i></div>',
+                iconSize: [30, 30],
+                className: 'custom-marker'
+            });
+        }
+
+        // Load disasters from Flask and add markers dynamically
+        var markers = [];
+        {% for disaster in disasters %}
+            {% if disaster.latitude and disaster.longitude %}
+                var icon = getSeverityIcon('{{ disaster.severity_level }}');
+                var marker = L.marker([{{ disaster.latitude }}, {{ disaster.longitude }}], {icon: icon}).addTo(map)
+                    .bindPopup('<strong>{{ disaster.disaster_type }}</strong><br>{{ disaster.location }}<br><em>Severity: {{ disaster.severity_level }}</em>');
+                markers.push(marker);
+            {% endif %}
+        {% endfor %}
+
+        // Function to update map size when container changes
+        function updateMapSize() {
+            map.invalidateSize();
+        }
+
+        // Update map size when showing home
+        function showHome() {
+            updateHeaderTitle('Dashboard');
+            setTimeout(updateMapSize, 100);
+        }
+
+        // Add this to your existing JavaScript
+        function viewDetails(disasterId) {
+            // You can implement a modal or redirect to a details page
+            alert('Viewing details for disaster ID: ' + disasterId);
+        }
+    </script>
+  </body>
+</html>
